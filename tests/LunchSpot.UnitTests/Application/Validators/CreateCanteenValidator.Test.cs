@@ -1,0 +1,95 @@
+using FluentValidation.Results;
+using LunchSpot.Application.Validators;
+using LunchSpot.Core.DTOs.CanteenDto;
+using NUnit.Framework;
+
+namespace LunchSpot.UnitTests.Application.Validators;
+
+[TestFixture]
+public class CreateCanteenValidatorTest
+{
+  private CreateCanteenValidator _sut = null!;
+
+  [SetUp]
+  public void SetUp()
+  {
+    _sut = new CreateCanteenValidator();
+  }
+
+  [Test]
+  public void Validate_WhenValidDto_ShouldNotHaveAnyErrors()
+  {
+    // Arrange
+    CreateCanteenDto dto = new CreateCanteenDto
+    {
+      Name = "Main Canteen"
+    };
+
+    // Act
+    ValidationResult result = _sut.Validate(dto);
+
+    Assert.Multiple(() =>
+    {
+      // Assert
+      Assert.That(result.IsValid, Is.True);
+      Assert.That(result.Errors, Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Validate_WhenNameIsEmpty_ShouldHaveErrorForName()
+  {
+    // Arrange
+    CreateCanteenDto dto = new CreateCanteenDto
+    {
+      Name = ""
+    };
+
+    // Act
+    ValidationResult result = _sut.Validate(dto);
+
+    // Assert
+    Assert.That(result.IsValid, Is.False);
+    ValidationFailure? error = result.Errors.FirstOrDefault(e => e.PropertyName == "Name");
+    Assert.That(error, Is.Not.Null);
+    Assert.That(error!.ErrorMessage, Is.EqualTo("Name is required."));
+  }
+
+  [Test]
+  public void Validate_WhenNameIsNull_ShouldHaveErrorForName()
+  {
+    // Arrange
+    CreateCanteenDto dto = new CreateCanteenDto
+    {
+      Name = null!
+    };
+
+    // Act
+    ValidationResult result = _sut.Validate(dto);
+
+    // Assert
+    Assert.That(result.IsValid, Is.False);
+    ValidationFailure? error = result.Errors.FirstOrDefault(e => e.PropertyName == "Name");
+    Assert.That(error, Is.Not.Null);
+    Assert.That(error!.ErrorMessage, Is.EqualTo("Name is required."));
+  }
+
+  [Test]
+  public void Validate_WhenNameExceeds100Characters_ShouldHaveErrorForName()
+  {
+    // Arrange
+    CreateCanteenDto dto = new CreateCanteenDto
+    {
+      Name = new string('a', 101)
+    };
+
+    // Act
+    ValidationResult result = _sut.Validate(dto);
+
+    // Assert
+    Assert.That(result.IsValid, Is.False);
+    ValidationFailure? error = result.Errors.FirstOrDefault(e => e.PropertyName == "Name");
+    Assert.That(error, Is.Not.Null);
+    Assert.That(error!.ErrorMessage, Is.EqualTo("Name must not exceed 100 characters."));
+  }
+}

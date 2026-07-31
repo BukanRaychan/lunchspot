@@ -1,0 +1,282 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/dm-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Retro restaurant palette ──────────────────────────────────────────────
+   Base: Alabaster #EFE8DF · Midnight #0F414A · Maroon #7F0303 · Tan #D8BA98
+   · Light blue #96C0CE. The neutral (slate) ramp is remapped to warm
+   alabaster→midnight tones; the interactive accent (blue) becomes maroon;
+   status/semantic scales are tuned to the palette while keeping contrast. */
+@theme {
+  --color-slate-50: #faf6ef;
+  --color-slate-100: #f1eae0;
+  --color-slate-200: #e3d9c9;
+  --color-slate-300: #cfbda4;
+  --color-slate-400: #97815f;
+  --color-slate-500: #6b5d4b;
+  --color-slate-600: #4e4436;
+  --color-slate-700: #3a4a45;
+  --color-slate-800: #1c414a;
+  --color-slate-900: #0f414a;
+  --color-slate-950: #0a2e34;
+
+  /* Interactive accent → Maroon */
+  --color-blue-50: #f7eaea;
+  --color-blue-400: #a83a3a;
+  --color-blue-500: #7f0303;
+  --color-blue-600: #7f0303;
+  --color-blue-700: #5e0202;
+
+  /* "Available" / success / live → teal-green */
+  --color-emerald-50: #e4efec;
+  --color-emerald-400: #4e8a84;
+  --color-emerald-500: #2c6e6a;
+  --color-emerald-600: #245f5b;
+  --color-emerald-700: #1e504d;
+
+  /* "Occupied" / alert → Maroon family */
+  --color-rose-50: #f7eaea;
+  --color-rose-400: #a83a3a;
+  --color-rose-500: #7f0303;
+  --color-rose-600: #5e0202;
+
+  /* Warnings → warm gold */
+  --color-amber-50: #f6ecd7;
+  --color-amber-400: #cf9a3a;
+  --color-amber-500: #bf8a2e;
+  --color-amber-600: #a5761f;
+  --color-amber-700: #85601a;
+
+  /* Destructive → brick red (distinct from the maroon accent) */
+  --color-red-50: #f7e9e6;
+  --color-red-200: #e4b7b0;
+  --color-red-500: #b23a2e;
+  --color-red-600: #9e3327;
+  --color-red-700: #86271d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  color: #223a42;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.dashboard-card {
+  border: 1px solid #e3d9c9;
+  border-radius: 24px;
+  background: #fdfbf6;
+  box-shadow: 0 8px 30px rgba(15, 65, 74, 0.07);
+}
+.section-label {
+  margin: 0 0 9px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #9c876a;
+}
+/* Floor-plan canvas (public view + layout editor) */
+.layout-scroll {
+  overflow: auto;
+  border-radius: 18px;
+  background: #ece3d4;
+  padding: 24px;
+}
+.placement-canvas {
+  position: relative;
+  background-color: #f6efe2;
+  background-image:
+    linear-gradient(#e6dbc7 1px, transparent 1px),
+    linear-gradient(90deg, #e6dbc7 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-radius: 16px;
+  border: 1px solid #ddd2bf;
+  box-shadow: inset 0 1px 3px rgba(15, 65, 74, 0.06);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.table-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  line-height: 0;
+  outline: none;
+}
+.table-anchor:focus-visible {
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px rgba(127, 3, 3, 0.45);
+}
+/* Brief add/delete confirmation ring on the calibration canvas */
+@keyframes point-ping {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.point-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: point-ping 0.55s ease-out forwards;
+  pointer-events: none;
+}
+/* Rejected-drop feedback: a table bounces back to acknowledge an invalid,
+   overlapping placement instead of silently snapping back with no feedback. */
+@keyframes table-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
+.table-shake {
+  animation: table-shake 0.4s ease-in-out;
+}
+@media (max-width: 640px) {
+  .dashboard-card {
+    border-radius: 20px;
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'DM Sans Variable', sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #efe8df; /* alabaster */
+  --foreground: #223a42;
+  --card: #fdfbf6;
+  --card-foreground: #223a42;
+  --popover: #fdfbf6;
+  --popover-foreground: #223a42;
+  --primary: #0f414a; /* midnight */
+  --primary-foreground: #f3eee6;
+  --secondary: #e7ddce; /* tan */
+  --secondary-foreground: #0f414a;
+  --muted: #eae1d3;
+  --muted-foreground: #6b5d4b;
+  --accent: #d7e8ee; /* light blue tint */
+  --accent-foreground: #0f414a;
+  --destructive: #b23a2e;
+  --border: #ddd2bf;
+  --input: #ddd2bf;
+  --ring: #7f0303; /* maroon */
+  --chart-1: #0f414a;
+  --chart-2: #7f0303;
+  --chart-3: #d8ba98;
+  --chart-4: #96c0ce;
+  --chart-5: #2c6e6a;
+  --radius: 0.625rem;
+  --sidebar: #f4eee4;
+  --sidebar-foreground: #223a42;
+  --sidebar-primary: #0f414a;
+  --sidebar-primary-foreground: #f3eee6;
+  --sidebar-accent: #e7ddce;
+  --sidebar-accent-foreground: #0f414a;
+  --sidebar-border: #ddd2bf;
+  --sidebar-ring: #7f0303;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.845 0.143 164.978);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.596 0.145 163.225);
+  --chart-4: oklch(0.508 0.118 165.612);
+  --chart-5: oklch(0.432 0.095 166.913);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
